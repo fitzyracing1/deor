@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from self_seed import builder
+from deor import builder
 
 STUB = builder.STUB
 
@@ -69,7 +69,7 @@ def test_tamper_payload_fails(env):
 
 def test_tamper_decoder_fails(env):
     # harmless-looking edits (a comment, a message string) are caught by the decoder itself
-    for i, (old, new) in enumerate([(b"# self-seed v1", b"# self-seed v2"),
+    for i, (old, new) in enumerate([(b"# deor v1", b"# deor v2"),
                                     (b'"REFUSED: %s"', b'"refused: %s"'),
                                     (b"OK signature valid", b"OK sig valid")]):
         bad = tampered(env["seed"], old, new, f"t{i}.py")
@@ -184,14 +184,14 @@ def test_key_never_embedded_or_printed(env):
     raw = base64.b64decode(body)[-32:]  # the 32-byte private scalar at the end of PKCS8
     seed_bytes = env["seed"].read_bytes()
     assert body not in seed_bytes and raw not in seed_bytes and base64.b64encode(raw) not in seed_bytes
-    r = subprocess.run([sys.executable, "-m", "self_seed", "build", str(env["payload"]), "--key", str(env["key"]),
+    r = subprocess.run([sys.executable, "-m", "deor", "build", str(env["payload"]), "--key", str(env["key"]),
                         "-o", str(env["dir"] / "s2.py")], capture_output=True, text=True)
     assert body.decode() not in r.stdout + r.stderr and base64.b64encode(raw).decode() not in r.stdout + r.stderr
 
 
 def test_key_from_stdin(env):
     out = env["dir"] / "stdin.py"
-    r = subprocess.run([sys.executable, "-m", "self_seed", "build", str(env["payload"]), "--key", "-", "-o", str(out)],
+    r = subprocess.run([sys.executable, "-m", "deor", "build", str(env["payload"]), "--key", "-", "-o", str(out)],
                        input=env["key"].read_bytes(), capture_output=True)
     assert r.returncode == 0 and run(out, "verify").returncode == 0
 
@@ -204,7 +204,7 @@ def test_build_is_deterministic_and_refuses_overwrite(env):
 
 
 def test_no_network_or_doublehub_in_sources():
-    root = Path(__file__).resolve().parents[1] / "src" / "self_seed"
+    root = Path(__file__).resolve().parents[1] / "src" / "deor"
     text = "".join(p.read_text() for p in root.glob("*.py"))
     for banned in ("socket", "urllib", "http", "requests", "doublehub", "subprocess", "ssl"):
         assert f"import {banned}" not in text and f"from {banned}" not in text

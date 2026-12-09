@@ -95,7 +95,7 @@ def verify_file(seed: bytes, trust: str | None = None) -> str:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="self-seed", description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(prog="deor", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build", help="payload file + key file -> self-decoding seed")
     b.add_argument("payload")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# self-seed v1 - a signed, self-decoding seed. Offline, Python standard library only.
+# deor v1 - a signed, self-decoding seed. Offline, Python standard library only.
 # Usage: python3 THIS_FILE verify | info | unpack OUT | self [OUT]   [--trust ed25519:<fingerprint>]
 # The signature (Ed25519, below) covers every byte of this file before the final #SIG line,
 # including this decoder. All rights reserved.
