@@ -21,7 +21,9 @@ def env(tmp_path):
     payload.write_bytes(b"signed seed payload\n" * 50 + os.urandom(64))
     seed = tmp_path / "seed.py"
     builder.main(["build", str(payload), "--key", str(keyfile), "-o", str(seed)])
-    return dict(dir=tmp_path, key=keyfile, fp=fp, payload=payload, seed=seed)
+    yield dict(dir=tmp_path, key=keyfile, fp=fp, payload=payload, seed=seed)
+    for p in tmp_path.glob("*.pem"):  # throwaway keys do not outlive the test
+        p.unlink()
 
 
 def run(seed, *args, input=None):
@@ -208,4 +210,4 @@ def test_no_network_or_doublehub_in_sources():
     text = "".join(p.read_text() for p in root.glob("*.py"))
     for banned in ("socket", "urllib", "http", "requests", "doublehub", "subprocess", "ssl"):
         assert f"import {banned}" not in text and f"from {banned}" not in text
-    assert "import argparse, base64, hashlib, json, sys, zlib" in STUB.read_text()
+    assert "import argparse, base64, hashlib, json, os, re, sys, zlib" in STUB.read_text()
